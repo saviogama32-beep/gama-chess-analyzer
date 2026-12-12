@@ -103,7 +103,7 @@ function initEngine(){return new Promise((resolve,reject)=>{let w,readyTimer;try
  if(!url) throw Error('Informe o endereço do arquivo JavaScript do Stockfish.');
  // Worker hospedado no próprio site: evita criar um worker Blob, que pode ser
  // bloqueado por navegadores móveis quando o app é aberto por content://.
- const workerUrl='./engine-worker.js';
+ const workerUrl='./stockfish-19-lite-single.js#'+encodeURIComponent(new URL('./stockfish-19-lite-single.wasm', location.href).href);
  w=new Worker(workerUrl);
  let settled=false;
  const finishError=err=>{if(settled)return;settled=true;clearTimeout(readyTimer);w.terminate();reject(err)};
