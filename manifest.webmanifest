@@ -1,0 +1,6 @@
+{
+ "name":"Gama Chess Analyzer","short_name":"Gama Chess","description":"Analisador particular de partidas de xadrez",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
+ "background_color":"#0b1117","theme_color":"#101820",
+ "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

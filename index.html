@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><meta name="description" content="Analisador particular de partidas de xadrez com Stockfish.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Gama Chess Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--panel:#141e27;--panel2:#1b2934;--line:#2a3a47;--text:#edf3f7;--muted:#9eabb5;--accent:#78c7a4;--gold:#e4c779;--red:#e27c7c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#1a2d36 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px clamp(14px,3vw,32px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px} .brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#8ad7b3,#347d69);display:grid;place-items:center;color:#10231d;font-size:27px;font-weight:900}.brand h1{font-size:18px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}
+main{max-width:1240px;margin:0 auto;padding:22px clamp(12px,3vw,28px) 44px}.intro{margin-bottom:18px}.intro h2{font-size:clamp(22px,3vw,30px);margin:0 0 4px}.intro p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(300px, min(54vw,590px)) minmax(300px,1fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(180deg,#17232d,#121b23);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 35px #0003}.board-wrap{width:100%;max-width:590px;margin:auto}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #26343d;border-radius:5px;overflow:hidden;box-shadow:0 8px 25px #0005}.sq{border:0;border-radius:0;display:grid;place-items:center;position:relative;padding:0;aspect-ratio:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(24px,5.7vw,52px);cursor:pointer}.light{background:#e8e3d5;color:#17212a}.dark{background:#779b8b;color:#17212a}.sq.selected{box-shadow:inset 0 0 0 4px #e7cf70}.sq.last{background:#c6bd67}.sq.legal:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#172b27aa}.sq.capture:after{width:85%;height:85%;border:4px solid #172b2799;background:transparent}.sq span{filter:drop-shadow(0 1px 1px #0005);z-index:1}.coord{position:absolute;font:10px system-ui;opacity:.75;left:4px;top:2px}.board-tools{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.button,button{background:#253743;color:var(--text);border:1px solid #3a4d5a;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}.button.primary,button.primary{background:var(--accent);border-color:var(--accent);color:#10251d;font-weight:700}.button:disabled,button:disabled{opacity:.38;cursor:not-allowed}.moveinfo{color:var(--muted);font-size:13px;text-align:right}
+.tabs{display:flex;gap:6px;margin-bottom:13px}.tab{flex:1}.tab.active{background:#315344;border-color:#578e75}.section{display:none}.section.active{display:block}
+label{display:block;font-size:13px;color:#c1ccd3;margin:12px 0 6px}textarea,input{width:100%;background:#0d151c;border:1px solid #354753;border-radius:10px;color:var(--text);padding:11px;font:13px/1.5 ui-monospace,monospace}textarea{min-height:110px;resize:vertical}.help{font-size:12px;color:var(--muted);margin:7px 0}.status{padding:10px 12px;border-radius:10px;background:#0d171d;border:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:12px}.status.good{color:#9ce0bd}.status.bad{color:#f0a1a1}.moves{display:flex;flex-wrap:wrap;gap:5px;max-height:200px;overflow:auto;padding:9px;background:#0d151c;border:1px solid var(--line);border-radius:10px}.move{padding:4px 7px;border:0;background:transparent;color:#c8d2d9;border-radius:6px;font:13px ui-monospace,monospace}.move.current{background:#426a58;color:white}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#0d171d;border:1px solid var(--line);border-radius:12px;padding:10px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px}.analysis-list{display:grid;gap:7px;margin-top:12px}.analysis-item{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;background:#0d171d;border:1px solid var(--line);padding:9px;border-radius:10px;font-size:13px}.grade{font-weight:700}.grade.best{color:#8fd4ac}.grade.inacc{color:#e3c779}.grade.mistake,.grade.blunder{color:#ef8888}.muted{color:var(--muted)}.enginebar{height:7px;border-radius:99px;background:linear-gradient(90deg,#e8e3d5 0 50%,#779b8b 50%);overflow:hidden;margin:8px 0}.enginebar i{display:block;height:100%;background:#e5c46b;width:50%;transition:width .2s}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 28px;color:#7f8e99;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{padding:13px}.board-wrap{max-width:min(100%,560px)}.sq{font-size:clamp(25px,9vw,49px)}header{padding:13px}.pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">♞</div><div><h1>Gama Chess Analyzer</h1><small>Seu laboratório particular de xadrez</small></div></div><span class="pill">Análise local • sem assinatura</span></header>
+<main>
+<div class="intro"><h2>Analise suas partidas.</h2><p>Importe um PGN, percorra os lances e use o motor para encontrar erros e oportunidades.</p></div>
+<div class="layout">
+<section class="panel">
+ <div class="board-wrap"><div id="board" class="board" aria-label="Tabuleiro de xadrez"></div>
+ <div class="board-tools"><div class="btnrow"><button id="first">|◀</button><button id="prev">◀</button><button id="next">▶</button><button id="last">▶|</button></div><div class="moveinfo" id="positionLabel">Posição inicial</div></div></div>
+ <div style="margin-top:14px"><div class="muted" style="font-size:12px;margin-bottom:7px">LANCES DA PARTIDA</div><div id="moves" class="moves"><span class="muted">Importe uma partida PGN para começar.</span></div></div>
+ <div class="status" id="boardStatus">Selecione uma peça e depois uma casa destacada para jogar manualmente.</div>
+</section>
+<section class="panel">
+ <div class="tabs"><button class="tab active" data-tab="import">Importar</button><button class="tab" data-tab="analysis">Análise</button><button class="tab" data-tab="settings">Motor</button></div>
+ <div class="section active" id="tab-import">
+  <label for="pgn">Cole o PGN da partida</label><textarea id="pgn" placeholder='[Event "Live Chess"]&#10;[White "Seu usuário"]&#10;[Black "Adversário"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+  <div class="btnrow" style="margin-top:9px"><button class="primary" id="loadPgn">Carregar partida</button><button id="sample">Exemplo</button><button id="clear">Limpar</button></div>
+  <p class="help">No Chess.com: Partidas → selecione a partida → compartilhar/exportar → PGN. Também é possível carregar um arquivo .pgn.</p>
+  <label for="file">Ou escolha um arquivo PGN</label><input id="file" type="file" accept=".pgn,text/plain">
+  <div class="status" id="importStatus">As partidas ficam neste navegador. Nenhuma conta é necessária.</div>
+ </div>
+ <div class="section" id="tab-analysis">
+  <div class="stats"><div class="stat"><small>Lances analisados</small><strong id="analyzed">0</strong></div><div class="stat"><small>Profundidade</small><strong id="depthValue">0</strong></div><div class="stat"><small>Avaliação</small><strong id="evalValue">–</strong></div></div>
+  <div class="enginebar"><i id="evalMarker"></i></div>
+  <div class="btnrow"><button class="primary" id="analyze">Analisar partida</button><button id="stop">Parar</button></div>
+  <div class="status" id="engineStatus">O motor Stockfish será carregado quando você iniciar a análise. É necessária conexão com a internet na primeira utilização.</div>
+  <div id="analysisList" class="analysis-list"></div>
+ </div>
+ <div class="section" id="tab-settings">
+  <p class="help">O motor roda no navegador do seu aparelho. Profundidade maior melhora a análise, mas exige mais tempo e processamento.</p>
+  <label for="depth">Profundidade da análise</label><input id="depth" type="range" min="8" max="22" value="14"><div class="help">Profundidade escolhida: <b id="depthLabel">14</b></div>
+  <label for="engineUrl">Endereço do motor Stockfish (avançado)</label><input id="engineUrl" value="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js">
+  <p class="help">Se o fornecedor alterar o endereço do arquivo do motor, atualize este campo. O motor precisa ser um build WebAssembly compatível com Stockfish.</p>
+  <div class="status">Dica: no celular, profundidade 12–14 costuma ser um bom equilíbrio. No computador, experimente 18 ou mais.</div>
+ </div>
+</section>
+</div>
+</main>
+<footer>Gama Chess Analyzer • Ferramenta pessoal independente, não afiliada ao Chess.com. As avaliações são estimativas do motor, não uma nota oficial.</footer>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+const $=id=>document.getElementById(id);
+let game=new Chess(), history=[game.fen()], sanMoves=[], cursor=0, selected=null, legalTargets=[], engine=null, analyzing=false, stopRequested=false, results=[], currentBest=null;
+const glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
+const files='abcdefgh';
+function atIndex(i){return files[i%8]+(8-Math.floor(i/8));}
+function render(){
+ const g=new Chess(history[cursor]); const board=$('board'); board.innerHTML='';
+ const lastMove=cursor?sanMoves[cursor-1]:null;
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const sq=files[c]+(8-r), piece=g.get(sq), b=document.createElement('button');
+  b.className='sq '+((r+c)%2?'dark':'light'); b.dataset.sq=sq;
+  if(selected===sq)b.classList.add('selected');
+  if(cursor>0){const m=lastMove;if(m&&(m.from===sq||m.to===sq))b.classList.add('last');}
+  if(legalTargets.includes(sq))b.classList.add(g.get(sq)?'capture':'legal');
+  if(piece){const span=document.createElement('span');span.textContent=glyph[piece.color][piece.type];b.append(span);}
+  if(c===0){const co=document.createElement('small');co.className='coord';co.textContent=8-r;b.append(co);}
+  if(r===7){const co=document.createElement('small');co.className='coord';co.style.left='auto';co.style.right='4px';co.style.top='auto';co.style.bottom='2px';co.textContent=files[c];b.append(co);}
+  b.addEventListener('click',()=>clickSquare(sq));board.append(b);
+ }
+ $('positionLabel').textContent=cursor===0?'Posição inicial':`Lance ${Math.ceil(cursor/2)} · ${cursor%2?'Brancas':'Pretas'} jogaram`;
+ $('first').disabled=cursor===0;$('prev').disabled=cursor===0;$('next').disabled=cursor>=history.length-1;$('last').disabled=cursor>=history.length-1;
+ renderMoves();$('boardStatus').textContent=g.isCheckmate()?'Xeque-mate.':g.isDraw()?'Partida empatada.':g.isCheck()?'Xeque!':`${g.turn()==='w'?'Brancas':'Pretas'} jogam.`;
+ const res=results[cursor-1];$('evalValue').textContent=res?res.score:'–';
+ $('evalMarker').style.width=res?`${Math.max(5,Math.min(95,50+parseFloat(res.score)*8))}%`:'50%';
+}
+function renderMoves(){const el=$('moves');el.innerHTML='';if(!sanMoves.length){el.innerHTML='<span class="muted">Importe uma partida PGN para começar.</span>';return}
+ sanMoves.forEach((m,i)=>{if(i%2===0){const n=document.createElement('span');n.className='muted';n.textContent=`${Math.floor(i/2)+1}.`;el.append(n)}const b=document.createElement('button');b.className='move'+(cursor===i+1?' current':'');b.textContent=m.san;b.onclick=()=>{cursor=i+1;selected=null;legalTargets=[];render()};el.append(b)});
+}
+function clickSquare(sq){if(cursor!==history.length-1){$('boardStatus').textContent='Volte à última posição para continuar a jogar.';return}const g=new Chess(history[cursor]);if(selected&&legalTargets.includes(sq)){try{const m=g.move({from:selected,to:sq,promotion:'q'});sanMoves.push({san:m.san,from:m.from,to:m.to,color:m.color,fen:g.fen()});history.push(g.fen());cursor++;selected=null;legalTargets=[];render();return}catch(e){}}
+ const p=g.get(sq);if(p&&p.color===g.turn()){selected=sq;legalTargets=g.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;legalTargets=[]}render();
+}
+function loadPgn(text){try{const g=new Chess();g.loadPgn(text);const hist=g.history({verbose:true});let replay=new Chess();history=[replay.fen()];sanMoves=[];for(const m of hist){const played=replay.move(m.san);sanMoves.push({san:played.san,from:played.from,to:played.to,color:played.color,fen:replay.fen()});history.push(replay.fen())}game=replay;cursor=history.length-1;results=[];$('analysisList').innerHTML='';$('importStatus').className='status good';$('importStatus').textContent=`Partida carregada: ${sanMoves.length} lances.`;$('analyzed').textContent='0';$('evalValue').textContent='–';selected=null;legalTargets=[];render();return true}catch(e){$('importStatus').className='status bad';$('importStatus').textContent='Não consegui ler esse PGN. Confira se o texto contém os lances em formato PGN.';return false}}
+$('loadPgn').onclick=()=>loadPgn($('pgn').value);
+$('sample').onclick=()=>{$('pgn').value='[Event "Partida de exemplo"]\\n[White "Brancas"]\\n[Black "Pretas"]\\n[Result "*"]\\n\\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 *';loadPgn($('pgn').value)};
+$('clear').onclick=()=>{$('pgn').value='';history=[new Chess().fen()];sanMoves=[];cursor=0;results=[];render()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f) {$('pgn').value=await f.text();loadPgn($('pgn').value)}};
+$('first').onclick=()=>{cursor=0;selected=null;legalTargets=[];render()};$('prev').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;legalTargets=[];render()};$('next').onclick=()=>{cursor=Math.min(history.length-1,cursor+1);selected=null;legalTargets=[];render()};$('last').onclick=()=>{cursor=history.length-1;selected=null;legalTargets=[];render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab))});
+$('depth').oninput=e=>$('depthLabel').textContent=e.target.value;
+function setEngineStatus(t,bad=false){$('engineStatus').textContent=t;$('engineStatus').className='status'+(bad?' bad':'')}
+function initEngine(){return new Promise((resolve,reject)=>{let w,readyTimer;try{
+ const url=$('engineUrl').value.trim();
+ if(!url) throw Error('Informe o endereço do arquivo JavaScript do Stockfish.');
+ // Worker hospedado no próprio site: evita criar um worker Blob, que pode ser
+ // bloqueado por navegadores móveis quando o app é aberto por content://.
+ const workerUrl='./engine-worker.js?src='+encodeURIComponent(url);
+ w=new Worker(workerUrl);
+ let settled=false;
+ const finishError=err=>{if(settled)return;settled=true;clearTimeout(readyTimer);w.terminate();reject(err)};
+ readyTimer=setTimeout(()=>finishError(Error('O Stockfish não respondeu ao protocolo UCI em 30 segundos. Verifique a conexão e tente novamente.')),30000);
+ w.onerror=()=>finishError(Error('O navegador bloqueou ou não conseguiu carregar os arquivos do Stockfish. Confira a conexão e o endereço do motor.'));
+ w.onmessage=e=>{const s=String(e.data);if(s==='uciok')w.postMessage('isready');if(s==='readyok'&&!settled){settled=true;clearTimeout(readyTimer);resolve(w)}};
+ w.postMessage('uci');
+ }catch(e){if(readyTimer)clearTimeout(readyTimer);if(w)w.terminate();reject(e)}})}
+function scoreFromLine(line){const cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/);if(mate)return Number(mate[1])>0?'M'+mate[1]:'-M'+Math.abs(Number(mate[1]));if(cp)return (Number(cp[1])/100).toFixed(2);return null}
+async function analyze(){if(sanMoves.length===0){setEngineStatus('Carregue uma partida PGN antes de analisar.',true);return}if(analyzing)return;analyzing=true;stopRequested=false;results=[];$('analysisList').innerHTML='';$('analyzed').textContent='0';setEngineStatus('Carregando Stockfish…');try{engine=await initEngine();setEngineStatus('Stockfish pronto. Analisando posições…');const positions=history.slice(0,-1);for(let i=0;i<positions.length;i++){if(stopRequested)break;const fen=positions[i];const result=await new Promise(resolve=>{let best=null,score=null;const handler=e=>{const s=String(e.data);if(s.startsWith('info ')&&s.includes(' depth ')){const d=Number((s.match(/ depth (\\d+)/)||[])[1]||0);if(d>=Number($('depth').value))score=scoreFromLine(s)}if(s.startsWith('bestmove')){engine.removeEventListener('message',handler);resolve({best:s.split(' ')[1],score:score||'–'})}};engine.addEventListener('message',handler);engine.postMessage('position fen '+fen);engine.postMessage('go depth '+$('depth').value)});results.push(result);$('analyzed').textContent=String(results.length);$('depthValue').textContent=$('depth').value;const item=document.createElement('div');item.className='analysis-item';const ply=i+1;item.innerHTML=`<span class="muted">${Math.ceil(ply/2)}${ply%2?'.':'…'}</span><span>${sanMoves[i]?.san||''} <span class="muted">→ ${result.best||'–'}</span></span><b class="grade">${result.score}</b>`;$('analysisList').append(item);setEngineStatus(`Analisando ${i+1} de ${positions.length} posições…`)}setEngineStatus(stopRequested?'Análise interrompida.':`Análise concluída: ${results.length} posições avaliadas.`);if(results.length){$('evalValue').textContent=results[results.length-1].score;render()}}catch(e){setEngineStatus(e.message||'Erro ao iniciar análise.',true)}finally{analyzing=false;if(engine){engine.terminate();engine=null}}}
+$('analyze').onclick=()=>{document.querySelector('[data-tab="analysis"]').click();analyze()};$('stop').onclick=()=>{stopRequested=true;setEngineStatus('Solicitando interrupção…')};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
