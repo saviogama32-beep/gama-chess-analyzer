@@ -48,7 +48,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 24px 28px;color:#7f8e99;font-siz
  <div class="section" id="tab-settings">
   <p class="help">O motor roda no navegador do seu aparelho. Profundidade maior melhora a análise, mas exige mais tempo e processamento.</p>
   <label for="depth">Profundidade da análise</label><input id="depth" type="range" min="8" max="22" value="14"><div class="help">Profundidade escolhida: <b id="depthLabel">14</b></div>
-  <label for="engineUrl">Endereço do motor Stockfish (avançado)</label><input id="engineUrl" value="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js">
+  <label for="engineUrl">Endereço do motor Stockfish (avançado)</label><input id="engineUrl" value="./stockfish-19-lite-single.js">
   <p class="help">Se o fornecedor alterar o endereço do arquivo do motor, atualize este campo. O motor precisa ser um build WebAssembly compatível com Stockfish.</p>
   <div class="status">Dica: no celular, profundidade 12–14 costuma ser um bom equilíbrio. No computador, experimente 18 ou mais.</div>
  </div>
@@ -103,7 +103,7 @@ function initEngine(){return new Promise((resolve,reject)=>{let w,readyTimer;try
  if(!url) throw Error('Informe o endereço do arquivo JavaScript do Stockfish.');
  // Worker hospedado no próprio site: evita criar um worker Blob, que pode ser
  // bloqueado por navegadores móveis quando o app é aberto por content://.
- const workerUrl='./engine-worker.js?src='+encodeURIComponent(url);
+ const workerUrl='./engine-worker.js';
  w=new Worker(workerUrl);
  let settled=false;
  const finishError=err=>{if(settled)return;settled=true;clearTimeout(readyTimer);w.terminate();reject(err)};
